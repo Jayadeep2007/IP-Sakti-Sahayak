@@ -2,3 +2,5 @@ streamlit
 pymupdf
 sentence-transformers
 chromadb
+google-genai
+python-dotenv
