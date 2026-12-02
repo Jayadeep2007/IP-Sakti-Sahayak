@@ -2,30 +2,184 @@
 import os
 import time
 
+import streamlit as st
 from dotenv import load_dotenv
 from google import genai
 
 
 # ==========================================
-# 1. LOAD GEMINI API
+# 1. LOAD ENVIRONMENT VARIABLES
 # ==========================================
 
 load_dotenv()
 
-API_KEY = os.getenv("GEMINI_API_KEY")
-
-if not API_KEY:
-    raise ValueError(
-        "GEMINI_API_KEY is missing. Check your .env file."
-    )
-
-client = genai.Client(api_key=API_KEY)
-
 MODEL_NAME = "gemini-3.5-flash"
+
+API_KEY_NAMES = [
+    "GEMINI_API_KEY_1",
+    "GEMINI_API_KEY_2",
+    "GEMINI_API_KEY_3",
+]
+
+
+def get_api_keys():
+    """Load configured Gemini API keys securely."""
+
+    api_keys = []
+
+    for name in API_KEY_NAMES:
+
+        key = os.getenv(name)
+
+        if not key:
+            try:
+                key = st.secrets.get(name)
+            except Exception:
+                key = None
+
+        if key and key.strip() and key.strip() not in api_keys:
+            api_keys.append(key.strip())
+
+    # Backward compatibility with the original single API key.
+    if not api_keys:
+
+        key = os.getenv("GEMINI_API_KEY")
+
+        if not key:
+            try:
+                key = st.secrets.get("GEMINI_API_KEY")
+            except Exception:
+                key = None
+
+        if key and key.strip():
+            api_keys.append(key.strip())
+
+    if not api_keys:
+        raise ValueError(
+            "No Gemini API keys found. "
+            "Configure GEMINI_API_KEY_1, "
+            "GEMINI_API_KEY_2 or GEMINI_API_KEY_3 "
+            "in Streamlit Secrets."
+        )
+
+    return api_keys
 
 
 # ==========================================
-# 2. GENERATE ANSWER
+# 2. GEMINI API WITH AUTOMATIC FALLBACK
+# ==========================================
+
+def generate_with_fallback(prompt):
+
+    api_keys = get_api_keys()
+
+    last_error = None
+
+    for key_index, api_key in enumerate(api_keys):
+
+        print(
+            f"Trying Gemini API key {key_index + 1}"
+        )
+
+        client = genai.Client(api_key=api_key)
+
+        # Maximum two attempts for each key.
+        for attempt in range(2):
+
+            try:
+
+                response = client.models.generate_content(
+                    model=MODEL_NAME,
+                    contents=prompt
+                )
+
+                if response.text:
+                    return response.text
+
+                last_error = Exception(
+                    "Gemini returned an empty response."
+                )
+                break
+
+            except Exception as error:
+
+                last_error = error
+                error_message = str(error).upper()
+
+                status = (
+                    getattr(error, "code", None)
+                    or getattr(error, "status_code", None)
+                )
+
+                is_temporary = (
+                    status in (408, 429, 500, 502, 503, 504)
+                    or any(code in error_message for code in [
+                        "408",
+                        "429",
+                        "500",
+                        "502",
+                        "503",
+                        "504",
+                        "UNAVAILABLE",
+                        "RESOURCE_EXHAUSTED",
+                        "INTERNAL"
+                    ])
+                )
+
+                is_auth_error = (
+                    status in (401, 403)
+                    or any(code in error_message for code in [
+                        "UNAUTHENTICATED",
+                        "PERMISSION_DENIED",
+                        "API KEY NOT VALID",
+                        "INVALID API KEY"
+                    ])
+                )
+
+                if is_temporary:
+
+                    if attempt == 0:
+
+                        wait_time = 2 ** (attempt + 1)
+
+                        print(
+                            f"Temporary Gemini error. "
+                            f"Retrying key {key_index + 1} "
+                            f"after {wait_time} seconds."
+                        )
+
+                        time.sleep(wait_time)
+                        continue
+
+                    # This key failed twice.
+                    # Try the next configured key.
+                    print(
+                        f"Key {key_index + 1} failed. "
+                        "Trying the next API key."
+                    )
+                    break
+
+                if is_auth_error:
+
+                    print(
+                        f"Key {key_index + 1} "
+                        "has an authentication or permission error. "
+                        "Trying the next key."
+                    )
+                    break
+
+                # Do not hide unrelated programming errors.
+                raise
+
+    raise RuntimeError(
+        "All configured Gemini API keys failed. "
+        "Please try again later. "
+        f"Last error: {last_error}"
+    )
+
+
+# ==========================================
+# 3. GENERATE ANSWER
 # ==========================================
 
 def generate_answer(question, retrieved_documents):
@@ -38,7 +192,7 @@ def generate_answer(question, retrieved_documents):
         )
 
     # ======================================
-    # 3. PREPARE DOCUMENT CONTEXT
+    # 4. PREPARE DOCUMENT CONTEXT
     # ======================================
 
     context_parts = []
@@ -49,8 +203,7 @@ def generate_answer(question, retrieved_documents):
             "source", "Unknown document"
         )
 
-        # IMPORTANT: Do not add 1.
-        # Your extracted page numbers are already stored.
+        # Do not add 1 to the page number.
         page = doc.metadata.get(
             "page", "Not available"
         )
@@ -72,7 +225,7 @@ LEGAL TEXT:
     context = "\n".join(context_parts)
 
     # ======================================
-    # 4. BUILD THE GEMINI PROMPT
+    # 5. BUILD GEMINI PROMPT
     # ======================================
 
     prompt = f"""
@@ -145,46 +298,22 @@ Do not unnecessarily repeat the question.
 """
 
     # ======================================
-    # 5. CALL GEMINI API
+    # 6. GENERATE ANSWER USING FALLBACK
     # ======================================
 
-    for attempt in range(3):
+    try:
 
-        try:
+        return generate_with_fallback(prompt)
 
-            response = client.models.generate_content(
-                model=MODEL_NAME,
-                contents=prompt
-            )
+    except Exception as error:
 
-            if response.text:
-                return response.text
+        print(f"Gemini generation error: {error}")
 
-            return (
-                "Gemini returned an empty response. "
-                "Please try again."
-            )
-
-        except Exception as error:
-
-            error_message = str(error)
-
-            if (
-                "503" in error_message
-                or "UNAVAILABLE" in error_message
-            ):
-
-                if attempt < 2:
-                    print(
-                        "Gemini is busy. Retrying..."
-                    )
-
-                    time.sleep(5 * (attempt + 1))
-                    continue
-
-            return (
-                "Unable to generate an answer. "
-                f"Error: {error_message}"
-            )
-
-    return "Gemini is temporarily unavailable."
+        return (
+            "Sorry, IP-SAKTI Sahayak is temporarily "
+            "unable to generate your answer.\n\n"
+            "The document retrieval process may have "
+            "worked, but the Gemini API request failed. "
+            "Please try again later.\n\n"
+            f"Technical details: {str(error)}"
+        )
