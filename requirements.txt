@@ -1,7 +1,8 @@
 streamlit
+pandas
 pymupdf
 sentence-transformers
 chromadb
-google-genai
+ollama
 python-dotenv
 langchain-core
