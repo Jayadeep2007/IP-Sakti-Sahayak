@@ -13,6 +13,18 @@ Users can ask questions in simple English and receive answers generated using re
 
 Our main aim is to make legal information more accessible through the use of Artificial Intelligence and modern document retrieval techniques.
 
+## 👥 Team Members
+
+This project is developed by the following team members:
+
+| S.No | Name | Student ID |
+|---|---|---|
+| 1 | Jayadeep Ram | 250200003 |
+| 2 | Naga Saraya | 250200581 |
+| 3 | Thirumala Reddy | 250200187 |
+
+
+
 ## 🎯 Project Objectives
 
 - Make legal information easier to access.
