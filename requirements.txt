@@ -3,6 +3,6 @@ pandas
 pymupdf
 sentence-transformers
 chromadb
-ollama
 python-dotenv
 langchain-core
+google-genai

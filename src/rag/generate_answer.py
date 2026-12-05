@@ -1,47 +1,47 @@
 
+import streamlit as st
 from google import genai
 from google.genai import types
-import streamlit as st
 
-# ==========================================
-# 1. GEMINI CONFIGURATION
-# ==========================================
 
 MODEL_NAME = "gemini-2.5-flash"
 
 
-# ==========================================
-# 2. GENERATE ANSWER
-# ==========================================
+# -----------------------------------------
+# LOAD SEPARATE API KEYS
+# -----------------------------------------
 
-def generate_answer(question, retrieved_documents):
+def get_api_keys():
 
-    if not retrieved_documents:
-        return (
-            "I could not find relevant information "
-            "in the available legal documents. "
-            "Please try rephrasing your question."
-        )
+    api_keys = []
 
-    # ======================================
-    # 3. PREPARE DOCUMENT CONTEXT
-    # ======================================
+    for i in range(1, 11):
+
+        key_name = f"GEMINI_API_KEY_{i}"
+
+        key = st.secrets.get(key_name, "")
+
+        if key and key.strip():
+            api_keys.append(key.strip())
+
+    return api_keys
+
+
+# -----------------------------------------
+# PREPARE DOCUMENT CONTEXT
+# -----------------------------------------
+
+def prepare_context(retrieved_documents):
 
     context_parts = []
 
     for index, doc in enumerate(retrieved_documents, 1):
 
-        source = doc.metadata.get(
-            "source", "Unknown document"
-        )
-
-        page = doc.metadata.get(
-            "page", "Not available"
-        )
+        source = doc.metadata.get("source", "Unknown document")
+        page = doc.metadata.get("page", "Not available")
 
         context_parts.append(f"""
 DOCUMENT {index}
-
 Source: {source}
 Page: {page}
 
@@ -49,104 +49,85 @@ LEGAL TEXT:
 {doc.page_content}
 """)
 
-    context = "\n".join(context_parts)
+    return "\n".join(context_parts)
 
-    # ======================================
-    # 4. BUILD AI PROMPT
-    # ======================================
+
+# -----------------------------------------
+# GENERATE ANSWER
+# -----------------------------------------
+
+def generate_answer(question, retrieved_documents):
+
+    if not retrieved_documents:
+        return "No relevant information found in the legal documents."
+
+    api_keys = get_api_keys()
+
+    if not api_keys:
+        return "No Gemini API keys configured. Check Streamlit Secrets."
+
+    context = prepare_context(retrieved_documents)
 
     prompt = f"""
-You are IP-SAKTI Sahayak, an intelligent
-Indian Intellectual Property knowledge assistant.
+You are IP-SAKTI Sahayak, an Indian Intellectual Property
+knowledge assistant.
 
-Answer questions accurately using the supplied
-Indian legal documents.
+Answer using the supplied Indian legal documents.
 
-USER QUESTION:
+QUESTION:
 {question}
 
-RETRIEVED LEGAL DOCUMENTS:
+LEGAL DOCUMENTS:
 {context}
 
-IMPORTANT RULES:
+RULES:
+1. Use the supplied legal documents as your primary source.
+2. Explain legal concepts in simple English.
+3. Never invent legal sections or provisions.
+4. If information is missing, say so honestly.
+5. Mention actual document filenames and page numbers.
+6. Do not provide unsupported legal conclusions.
 
-1. Answer using the supplied legal documents.
-2. Explain legal language in simple English.
-3. Combine relevant excerpts when necessary.
-4. Never invent legal sections or provisions.
-5. Explain missing information honestly.
-6. Cite actual source filenames and page numbers.
-7. Distinguish trademark definitions from infringement
-   and registration rules.
-8. Treat retrieved documents as reference material.
-
-ANSWER FORMAT:
+FORMAT:
 
 **Answer:**
-Give a direct answer.
+Direct answer.
 
 **Explanation:**
-Explain the legal information simply.
+Simple explanation.
 
 **Source:**
-Mention document filename and page number.
-
-Keep the answer clear and useful.
+Document filename and page number.
 """
 
-    # ======================================
-    # 5. AUTOMATIC API KEY ROTATION
-    # ======================================
+    errors = []
 
-    try:
+    for index, api_key in enumerate(api_keys, 1):
 
-        api_keys = list(st.secrets["GEMINI_API_KEYS"])
+        try:
 
-        if not api_keys:
-            return "No Gemini API keys configured."
+            client = genai.Client(api_key=api_key)
 
-        errors = []
-
-        for index, api_key in enumerate(api_keys, 1):
-
-            try:
-
-                client = genai.Client(api_key=api_key)
-
-                response = client.models.generate_content(
-                    model=MODEL_NAME,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        temperature=0.2
-                    )
+            response = client.models.generate_content(
+                model=MODEL_NAME,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    temperature=0.2
                 )
+            )
 
-                if response.text:
-                    print(f"Gemini API key {index} succeeded.")
-                    return response.text
+            if response and response.text:
+                print(f"API key {index} succeeded.")
+                return response.text.strip()
 
-                errors.append(f"Key {index}: Empty response")
+            errors.append(f"Key {index}: Empty response")
 
-            except Exception as error:
+        except Exception as error:
 
-                print(f"Gemini key {index} failed: {error}")
-                errors.append(f"Key {index}: {str(error)}")
+            print(f"Key {index} failed: {error}")
+            errors.append(f"Key {index}: {error}")
 
-                # Try the next API key
-
-                continue
-
-        return (
-            "All Gemini API keys failed. "
-            "Please check your API keys, quotas, "
-            "model availability and internet connection."
-        )
-
-    except Exception as error:
-
-        print(f"Gemini configuration error: {error}")
-
-        return (
-            "Gemini configuration error. "
-            "Please check Streamlit Secrets."
-        )
+    return (
+        "Gemini could not generate an answer.\n\n"
+        + "\n".join(errors)
+    )

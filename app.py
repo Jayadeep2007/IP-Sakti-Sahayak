@@ -17,7 +17,7 @@ st.set_page_config(
 
 
 # --------------------------------------------------
-# INITIALIZE SESSION STATE
+# SESSION STATE
 # --------------------------------------------------
 
 if "messages" not in st.session_state:
@@ -30,9 +30,7 @@ if "messages" not in st.session_state:
 
 st.title("⚖️ IP-SAKTI Sahayak")
 
-st.subheader(
-    "AI Regulatory & Knowledge Assistant"
-)
+st.subheader("AI Regulatory & Knowledge Assistant")
 
 st.write(
     "Your intelligent assistant for "
@@ -97,7 +95,7 @@ elif page == "AI Assistant":
     )
 
     st.caption(
-        "Powered by ChromaDB, Sentence Transformers and Ollama"
+        "Powered by ChromaDB, Sentence Transformers and Google Gemini AI"
     )
 
     # ----------------------------------------------
@@ -109,7 +107,6 @@ elif page == "AI Assistant":
         st.session_state.messages = []
 
         st.rerun()
-
 
     # ----------------------------------------------
     # DISPLAY CHAT HISTORY
@@ -143,7 +140,6 @@ elif page == "AI Assistant":
 
                             st.divider()
 
-
     # ----------------------------------------------
     # CHAT INPUT
     # ----------------------------------------------
@@ -152,26 +148,20 @@ elif page == "AI Assistant":
         "Ask your IP-related question..."
     )
 
-
     # ----------------------------------------------
-    # PROCESS USER QUESTION
+    # PROCESS QUESTION
     # ----------------------------------------------
 
     if question:
 
-        # Save user question
         st.session_state.messages.append({
             "role": "user",
             "content": question
         })
 
-        # Display user question
         with st.chat_message("user"):
-
             st.markdown(question)
 
-
-        # Generate assistant response
         with st.chat_message("assistant"):
 
             with st.spinner(
@@ -187,8 +177,7 @@ elif page == "AI Assistant":
                         top_k=5
                     )
 
-
-                    # STEP 2: CHECK RETRIEVED DOCUMENTS
+                    # STEP 2: GENERATE ANSWER
 
                     if not retrieved_documents:
 
@@ -200,18 +189,14 @@ elif page == "AI Assistant":
 
                         sources = []
 
-
                     else:
-
-                        # STEP 3: GENERATE ANSWER USING GEMINI
 
                         answer = generate_answer(
                             question,
                             retrieved_documents
                         )
 
-
-                        # STEP 4: PREPARE SOURCE REFERENCES
+                        # STEP 3: PREPARE SOURCES
 
                         sources = []
 
@@ -232,26 +217,20 @@ elif page == "AI Assistant":
                                     pass
 
                             sources.append({
-
                                 "name": source_name,
-
                                 "page": (
                                     page
                                     if page is not None
                                     else "Not available"
                                 ),
-
                                 "content": doc.page_content
-
                             })
 
-
-                    # STEP 5: DISPLAY ANSWER
+                    # STEP 4: DISPLAY ANSWER
 
                     st.markdown(answer)
 
-
-                    # STEP 6: DISPLAY SOURCES
+                    # STEP 5: DISPLAY SOURCES
 
                     if sources:
 
@@ -273,36 +252,30 @@ elif page == "AI Assistant":
 
                                 st.divider()
 
-
-                    # STEP 7: SAVE ASSISTANT RESPONSE
+                    # STEP 6: SAVE RESPONSE
 
                     st.session_state.messages.append({
-
                         "role": "assistant",
-
                         "content": answer,
-
                         "sources": sources
-
                     })
-
 
                 except Exception as error:
 
+                    print(f"Application error: {error}")
+
                     error_message = (
-                        f"Something went wrong: {error}"
+                        "Something went wrong while processing your "
+                        "question. Please try again. If the problem "
+                        "continues, check the application logs."
                     )
 
                     st.error(error_message)
 
                     st.session_state.messages.append({
-
                         "role": "assistant",
-
                         "content": error_message,
-
                         "sources": []
-
                     })
 
 
