@@ -97,7 +97,7 @@ elif page == "AI Assistant":
     )
 
     st.caption(
-        "Powered by ChromaDB, Sentence Transformers and Google Gemini."
+        "Powered by ChromaDB, Sentence Transformers and Ollama"
     )
 
     # ----------------------------------------------
