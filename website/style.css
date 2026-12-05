@@ -1,0 +1,498 @@
+
+/* =====================================
+   IP-SAKTI SAHAYAK - MAIN STYLESHEET
+===================================== */
+
+/* RESET */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #080d1b;
+    color: #ffffff;
+    line-height: 1.7;
+}
+
+
+/* =====================================
+   NAVIGATION BAR
+===================================== */
+
+.navbar {
+    width: 100%;
+    padding: 20px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(8, 13, 27, 0.96);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid #222b42;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    color: #a78bfa;
+    text-decoration: none;
+}
+
+.logo span,
+footer span {
+    color: #ffffff;
+}
+
+.nav-links {
+    display: flex;
+    gap: 30px;
+    list-style: none;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #cbd5e1;
+    transition: 0.3s;
+}
+
+.nav-links a:hover {
+    color: #a78bfa;
+}
+
+.nav-btn,
+.primary-btn {
+    display: inline-block;
+    background: linear-gradient(90deg, #7c3aed, #4f46e5);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.nav-btn:hover,
+.primary-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px #7c3aed55;
+}
+
+
+/* =====================================
+   HERO SECTION
+===================================== */
+
+.hero {
+    min-height: 650px;
+    padding: 100px 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 50px;
+
+    background:
+        radial-gradient(
+            circle at 80% 30%,
+            #42208055,
+            transparent 35%
+        ),
+        linear-gradient(135deg, #080d1b, #111a35);
+}
+
+.hero-content {
+    max-width: 650px;
+}
+
+.tag,
+.section-tag {
+    display: inline-block;
+    color: #c4b5fd;
+    border: 1px solid #8b5cf6;
+    border-radius: 30px;
+    padding: 8px 18px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-size: 58px;
+    line-height: 1.2;
+    margin-bottom: 25px;
+}
+
+.hero h1 span,
+.about-content h2 span,
+.section-heading h2 span {
+    background: linear-gradient(90deg, #a78bfa 0%, #60a5fa 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+}
+
+.hero-content p {
+    color: #aab5cc;
+    font-size: 17px;
+    margin-bottom: 35px;
+}
+
+.hero-buttons {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.secondary-btn {
+    padding: 12px 24px;
+    border: 1px solid #64748b;
+    border-radius: 8px;
+    color: white;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.secondary-btn:hover {
+    background: #27334f;
+}
+
+
+/* HERO CARD */
+
+.hero-card {
+    width: 360px;
+    padding: 40px 30px;
+    text-align: center;
+    border: 1px solid #55418b;
+    border-radius: 22px;
+
+    background: linear-gradient(
+        145deg,
+        #1d2542,
+        #11172c
+    );
+
+    box-shadow: 0 20px 70px #6d28d944;
+}
+
+.hero-icon {
+    font-size: 85px;
+    margin-bottom: 15px;
+}
+
+.hero-card h2 {
+    color: #c4b5fd;
+    margin-bottom: 10px;
+}
+
+.hero-card p {
+    color: #aab5cc;
+    font-size: 14px;
+}
+
+.status {
+    margin-top: 25px;
+    color: #a78bfa;
+    font-size: 13px;
+}
+
+.status span {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #4ade80;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+
+/* =====================================
+   COMMON SECTION STYLES
+===================================== */
+
+.section {
+    padding: 90px 8%;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.section-heading h2 {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.section-heading p {
+    color: #94a3b8;
+}
+
+
+/* =====================================
+   ABOUT SECTION
+===================================== */
+
+.about {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 60px;
+}
+
+.about-content {
+    max-width: 650px;
+}
+
+.about-content h2 {
+    font-size: 38px;
+    margin-bottom: 20px;
+}
+
+.about-content p {
+    color: #aab5cc;
+    margin-bottom: 18px;
+}
+
+.about-box {
+    min-width: 270px;
+    padding: 40px;
+    text-align: center;
+    border-radius: 20px;
+
+    background: linear-gradient(
+        145deg,
+        #34216b,
+        #151f37
+    );
+
+    border: 1px solid #6d4ab5;
+}
+
+.about-icon {
+    font-size: 75px;
+    margin-bottom: 15px;
+}
+
+.about-box h3 {
+    color: #c4b5fd;
+    margin-bottom: 10px;
+}
+
+.about-box p {
+    color: #aab5cc;
+}
+
+
+/* =====================================
+   FEATURES SECTION
+===================================== */
+
+.features {
+    background: #0d1426;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.feature-card {
+    padding: 32px;
+    background: #151f37;
+    border: 1px solid #283653;
+    border-radius: 16px;
+    transition: 0.3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-8px);
+    border-color: #8b5cf6;
+    box-shadow: 0 10px 30px #7c3aed22;
+}
+
+.feature-icon {
+    font-size: 40px;
+    margin-bottom: 18px;
+}
+
+.feature-card h3 {
+    color: #c4b5fd;
+    margin-bottom: 12px;
+}
+
+.feature-card p {
+    color: #9caec5;
+    font-size: 15px;
+}
+
+
+/* =====================================
+   TECHNOLOGY SECTION
+===================================== */
+
+.technology {
+    background: #080d1b;
+}
+
+.tech-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+}
+
+.tech-card {
+    background: #192440;
+    border: 1px solid #354566;
+    padding: 17px 28px;
+    border-radius: 10px;
+    color: #c4b5fd;
+    transition: 0.3s;
+}
+
+.tech-card:hover {
+    background: #5b36a3;
+    color: white;
+    transform: scale(1.05);
+}
+
+
+/* =====================================
+   CALL TO ACTION
+===================================== */
+
+.cta {
+    padding: 90px 8%;
+    text-align: center;
+
+    background:
+        radial-gradient(
+            circle at center,
+            #4c1d9560,
+            transparent 60%
+        ),
+        #080d1b;
+}
+
+.cta h2 {
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+.cta p {
+    color: #aab5cc;
+    margin-bottom: 30px;
+}
+
+
+/* =====================================
+   FOOTER
+===================================== */
+
+footer {
+    padding: 40px 8%;
+    text-align: center;
+    background: #050914;
+    border-top: 1px solid #222b42;
+    color: #94a3b8;
+}
+
+footer h3 {
+    color: #a78bfa;
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.footer-small {
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+.footer-line {
+    height: 1px;
+    background: #263149;
+    margin: 25px 0;
+}
+
+.copyright {
+    font-size: 12px;
+}
+
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 900px) {
+
+    .hero {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .hero-content {
+        margin: auto;
+    }
+
+    .hero-buttons {
+        justify-content: center;
+    }
+
+    .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .about {
+        flex-direction: column;
+        text-align: center;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .navbar {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .nav-links {
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .hero h1 {
+        font-size: 39px;
+    }
+
+    .hero-card {
+        width: 100%;
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-heading h2,
+    .about-content h2,
+    .cta h2 {
+        font-size: 29px;
+    }
+
+    .tech-card {
+        padding: 13px 18px;
+        font-size: 14px;
+    }
+
+}
