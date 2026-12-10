@@ -20,7 +20,7 @@ This project is developed by the following team members:
 | S.No | Name | Student ID |
 |---|---|---|
 | 1 | Jayadeep Ram | 250200003 |
-| 2 | Naga Saraya | 250200581 |
+| 2 | Naga Saranya | 250200581 |
 | 3 | Thirumala Reddy | 250200187 |
 
 
